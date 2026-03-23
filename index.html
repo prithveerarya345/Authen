@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auth Stack Generator</title>
+  <meta name="description" content="Pick a full-stack preset and instantly get a complete auth system." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg0: #0a0a0f;
+      --bg1: #12121a;
+      --bg2: #1a1a26;
+      --bg3: #22222f;
+      --bgCode: #0d1117;
+      --bdr: #2a2a3a;
+      --accent: #6366f1;
+      --accentG: rgba(99, 102, 241, .25);
+      --accent2: #818cf8;
+      --txt: #e4e4ec;
+      --txt2: #9191a8;
+      --txt3: #5a5a72;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --grad: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+      --r: 12px;
+      --rs: 8px;
+      --sans: 'Inter', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', 'Fira Code', monospace
+    }
+
+    html {
+      font-size: 15px
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg0);
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x: hidden
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -30%;
+      left: -10%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(99, 102, 241, .08) 0%, transparent 70%);
+      pointer-events: none
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(168, 85, 247, .06) 0%, transparent 70%);
+      pointer-events: none
+    }
+
+    .hdr {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem
+    }
+
+    .hdr-badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, .12);
+      color: var(--accent2);
+      font-size: .75rem;
+      font-weight: 600;
+      padding: .3rem .9rem;
+      border-radius: 999px;
+      letter-spacing: .04em;
+      margin-bottom: .8rem;
+      border: 1px solid rgba(99, 102, 241, .2)
+    }
+
+    .hdr h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .hdr p {
+      color: var(--txt2);
+      font-size: .95rem;
+      margin-top: .5rem;
+      max-width: 500px;
+      margin-inline: auto
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2rem;
+      min-height: calc(100vh - 160px)
+    }
+
+    .lp {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: sticky;
+      top: 1.5rem;
+      align-self: start
+    }
+
+    .sc {
+      background: var(--bg2);
+      border: 1.5px solid var(--bdr);
+      border-radius: var(--r);
+      padding: 1.2rem 1.3rem;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .sc::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--grad);
+      opacity: 0;
+      transition: opacity .25s
+    }
+
+    .sc:hover {
+      background: var(--bg3);
+      border-color: #3a3a4a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, .3)
+    }
+
+    .sc.sel {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accentG), 0 4px 24px rgba(0, 0, 0, .3)
+    }
+
+    .sc.sel::before {
+      opacity: 1
+    }
+
+    .sc-h {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: .6rem
+    }
+
+    .sc-n {
+      width: 28px;
+      height: 28px;
+      background: rgba(99, 102, 241, .12);
+      color: var(--accent2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .8rem;
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .sc-h h3 {
+      font-size: 1rem;
+      font-weight: 700
+    }
+
+    .tb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-bottom: .5rem
+    }
+
+    .tg {
+      font-size: .68rem;
+      font-weight: 600;
+      padding: .2rem .55rem;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, .05);
+      color: var(--txt2);
+      border: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .sc p {
+      font-size: .82rem;
+      color: var(--txt3);
+      line-height: 1.45
+    }
+
+    .gen-btn {
+      width: 100%;
+      padding: .85rem 1.5rem;
+      font-size: .95rem;
+      font-weight: 700;
+      color: #fff;
+      background: var(--grad);
+      border: none;
+      border-radius: var(--rs);
+      cursor: pointer;
+      transition: all .25s;
+      letter-spacing: .02em
+    }
+
+    .gen-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, .4)
+    }
+
+    .gen-btn:active {
+      transform: translateY(0)
+    }
+
+    .rp {
+      background: var(--bg2);
+      border: 1.5px solid var(--bdr);
+      border-radius: var(--r);
+      display: flex;
+      flex-direction: column;
+      min-height: 500px;
+      overflow: hidden
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, .25);
+      border-bottom: 1px solid var(--bdr);
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bdr) transparent;
+      flex-shrink: 0
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      height: 4px
+    }
+
+    .tabs-bar::-webkit-scrollbar-thumb {
+      background: var(--bdr);
+      border-radius: 4px
+    }
+
+    .tab-b {
+      padding: .65rem 1.1rem;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--txt3);
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+      font-family: var(--mono)
+    }
+
+    .tab-b:hover {
+      color: var(--txt2)
+    }
+
+    .tab-b.act {
+      color: var(--accent2);
+      border-bottom-color: var(--accent);
+      background: rgba(99, 102, 241, .06)
+    }
+
+    .tabs-act {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      padding: 0 .6rem;
+      flex-shrink: 0
+    }
+
+    .ib {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .4rem .7rem;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--txt2);
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--bdr);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap
+    }
+
+    .ib:hover {
+      background: rgba(255, 255, 255, .08);
+      color: var(--txt)
+    }
+
+    .ib.copied {
+      background: rgba(34, 197, 94, .1);
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, .3)
+    }
+
+    .ib svg {
+      width: 14px;
+      height: 14px
+    }
+
+    .code-area {
+      flex: 1;
+      overflow: auto
+    }
+
+    .code-area pre {
+      margin: 0;
+      padding: 1.2rem !important;
+      background: var(--bgCode) !important;
+      font-size: .82rem !important;
+      line-height: 1.65 !important;
+      border-radius: 0 !important;
+      min-height: 100%
+    }
+
+    .code-area code {
+      font-family: var(--mono) !important
+    }
+
+    .ph {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      text-align: center
+    }
+
+    .ph-ico {
+      width: 64px;
+      height: 64px;
+      background: rgba(99, 102, 241, .08);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1rem
+    }
+
+    .ph h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .4rem
+    }
+
+    .ph p {
+      font-size: .85rem;
+      color: var(--txt3);
+      max-width: 300px
+    }
+
+    @media(max-width:900px) {
+      .app {
+        grid-template-columns: 1fr
+      }
+
+      .lp {
+        position: static
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hdr">
+    <span class="hdr-badge">⚡ Instant</span>
+    <h1>Auth Stack Generator</h1>
+    <p>Pick a full-stack preset and instantly get a complete, ready-to-run authentication system.</p>
+  </header>
+  <main class="app">
+    <aside class="lp">
+      <div class="sc sel" data-stack="nextjs" onclick="sel(this)">
+        <div class="sc-h"><span class="sc-n">1</span>
+          <h3>Next.js + PostgreSQL</h3>
+        </div>
+        <div class="tb"><span class="tg">React</span><span class="tg">App Router</span><span
+            class="tg">PostgreSQL</span><span class="tg">bcrypt</span><span class="tg">JWT</span></div>
+        <p>React login page, API routes, and Postgres schema with cookie-based JWT auth.</p>
+      </div>
+      <div class="sc" data-stack="mern" onclick="sel(this)">
+        <div class="sc-h"><span class="sc-n">2</span>
+          <h3>MERN Stack</h3>
+        </div>
+        <div class="tb"><span class="tg">MongoDB</span><span class="tg">Express</span><span class="tg">React</span><span
+            class="tg">Node.js</span></div>
+        <p>Standalone React login, Express auth routes, and Mongoose User model.</p>
+      </div>
+      <div class="sc" data-stack="fastapi" onclick="sel(this)">
+        <div class="sc-h"><span class="sc-n">3</span>
+          <h3>FastAPI + PostgreSQL</h3>
+        </div>
+        <div class="tb"><span class="tg">FastAPI</span><span class="tg">SQLAlchemy</span><span class="tg">Vanilla
+            JS</span><span class="tg">Pydantic</span></div>
+        <p>Vanilla HTML login page, async FastAPI endpoints, and SQLAlchemy models.</p>
+      </div>
+      <button class="gen-btn" onclick="render()">Get My Auth Files</button>
+    </aside>
+    <section class="rp" id="rp">
+      <div class="tabs-bar" id="tbar" style="display:none">
+        <div class="tabs-act" id="tact">
+          <button class="ib" id="cpb" onclick="copyTab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>Copy</button>
+          <button class="ib" onclick="dlZip()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>ZIP</button>
+        </div>
+      </div>
+      <div class="code-area" id="ca">
+        <div class="ph" id="ph">
+          <div class="ph-ico">🔐</div>
+          <h3>Select a stack & click the button</h3>
+          <p>Your complete auth system files will appear here, syntax-highlighted and ready to copy.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+  <!-- Stack templates loaded from separate script tags for clarity -->
+  <script id="stack-nextjs"></script>
+  <script id="stack-mern"></script>
+  <script id="stack-fastapi"></script>
+
+  <script>
+    // ── Core App Logic ────────────────────────────────────
+    let curStack = 'nextjs', curFiles = {}, curTab = null;
+
+    function sel(el) {
+      document.querySelectorAll('.sc').forEach(c => c.classList.remove('sel'));
+      el.classList.add('sel');
+      curStack = el.dataset.stack;
+    }
+
+    function lang(f) {
+      if (f.includes('.env')) return 'bash';
+      const e = f.split('.').pop().toLowerCase();
+      return { tsx: 'tsx', ts: 'typescript', jsx: 'jsx', js: 'javascript', py: 'python', sql: 'sql', json: 'json', md: 'markdown', css: 'css', html: 'markup', txt: 'plaintext' }[e] || 'plaintext';
+    }
+
+    function render() {
+      curFiles = STACKS[curStack].files;
+      const bar = document.getElementById('tbar'), act = document.getElementById('tact'), ca = document.getElementById('ca');
+      document.getElementById('ph').style.display = 'none';
+      bar.querySelectorAll('.tab-b').forEach(b => b.remove());
+      const names = Object.keys(curFiles);
+      names.sort((a, b) => { if (a.toLowerCase().includes('readme')) return -1; if (b.toLowerCase().includes('readme')) return 1; return a.localeCompare(b) });
+      names.forEach((n, i) => { const b = document.createElement('button'); b.className = 'tab-b' + (i === 0 ? ' act' : ''); b.textContent = n.split('/').pop(); b.title = n; b.onclick = () => show(n); bar.insertBefore(b, act) });
+      bar.style.display = 'flex';
+      show(names[0]);
+    }
+
+    function show(f) {
+      curTab = f;
+      document.querySelectorAll('.tab-b').forEach(b => b.classList.toggle('act', b.title === f));
+      const l = lang(f), c = curFiles[f], g = Prism.languages[l] || Prism.languages.plaintext;
+      document.getElementById('ca').innerHTML = `<pre class="language-${l}"><code class="language-${l}">${Prism.highlight(c, g, l)}</code></pre>`;
+      const cb = document.getElementById('cpb'); cb.classList.remove('copied'); cb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy`;
+    }
+
+    function copyTab() {
+      if (!curTab || !curFiles[curTab]) return;
+      navigator.clipboard.writeText(curFiles[curTab]).then(() => {
+        const b = document.getElementById('cpb'); b.classList.add('copied'); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Copied!`;
+        setTimeout(() => { b.classList.remove('copied'); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy` }, 2000);
+      });
+    }
+
+    function dlZip() {
+      if (!Object.keys(curFiles).length) return;
+      const z = new JSZip();
+      Object.entries(curFiles).forEach(([n, c]) => z.file(n, c));
+      z.generateAsync({ type: 'blob' }).then(b => saveAs(b, STACKS[curStack].zip + '.zip'));
+    }
+
+    // ── STACK TEMPLATES ───────────────────────────────────
+    const STACKS = {};
+  </script>
+
+  <!-- Templates will be appended by next script block -->
+  <script>
+    // ═══════════════════════════════════════════════════════
+    // STACK 1: Next.js + PostgreSQL
+    // ═══════════════════════════════════════════════════════
+    STACKS.nextjs = {
+      zip: 'nextjs-auth', files: {
+
+        "README.md": `# Next.js + PostgreSQL Auth System
+
+## Setup Steps
+
+### 1. Install dependencies
+\`\`\`bash
+npm install next react react-dom bcryptjs jose pg
+npm install -D @types/bcryptjs @types/node @types/react typescript
+\`\`\`
+
+### 2. Create \`.env.local\`
+\`\`\`
+DATABASE_URL=postgresql://user:password@localhost:5432/myapp
+JWT_SECRET=your-secret-key-min-32-characters-long
+\`\`\`
+
+### 3. Initialize the database
+\`\`\`bash
+psql -U user -d myapp -f schema.sql
+\`\`\`
+
+### 4. Run the dev server
+\`\`\`bash
+npm run dev
+\`\`\`
+
+Visit http://localhost:3000/login to see the login page.
+`,
+
+        "schema.sql": `-- schema.sql
+-- PostgreSQL schema for the auth system.
+-- Required: A running PostgreSQL instance.
+-- Run: psql -U <user> -d <database> -f schema.sql
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto"; -- needed for gen_random_uuid()
+
+CREATE TABLE IF NOT EXISTS users (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email      TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,          -- bcrypt hash stored here
+  created_at TIMESTAMPTZ DEFAULT now()  -- auto-set on insert
+);
+
+-- Index on email for fast lookups during login
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+`,
+
+        "lib/db.ts": `// lib/db.ts
+// Database connection helper using the 'pg' package.
+// Required env: DATABASE_URL
+// Required packages: pg
+
+import { Pool } from 'pg';
+
+// Create a connection pool — reused across requests in dev/prod
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL, // read from .env.local
+});
+
+// Helper: run a query and return rows
+export async function query(text: string, params?: any[]) {
+  const result = await pool.query(text, params);
+  return result.rows;
+}
+
+export default pool;
+`,
+
+        "app/login/page.tsx": `// app/login/page.tsx
+// Client-side login page using React with Next.js App Router.
+// Required packages: next, react
+// No env vars needed on the client side.
+
+'use client';
+
+import { useState, FormEvent } from 'react';
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();           // prevent default form reload
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Login failed');
+        return;
+      }
+
+      // Redirect to dashboard on success
+      window.location.href = '/dashboard';
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6' }}>
+      <form onSubmit={handleSubmit} style={{ background: '#fff', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' }}>
+        <h1 style={{ fontSize: '1.5rem', marginBottom: '1.5rem', textAlign: 'center' }}>Sign In</h1>
+
+        {error && <p style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</p>}
+
+        <label style={{ display: 'block', marginBottom: '.5rem', fontWeight: 500 }}>Email</label>
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} required
+          style={{ width: '100%', padding: '.5rem', marginBottom: '1rem', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+
+        <label style={{ display: 'block', marginBottom: '.5rem', fontWeight: 500 }}>Password</label>
+        <input type="password" value={password} onChange={e => setPassword(e.target.value)} required
+          style={{ width: '100%', padding: '.5rem', marginBottom: '1.5rem', border: '1px solid #d1d5db', borderRadius: '6px' }} />
+
+        <button type="submit" disabled={loading}
+          style={{ width: '100%', padding: '.75rem', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 600, cursor: 'pointer' }}>
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+
+        <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '.9rem' }}>
+          Don't have an account? <a href="/signup" style={{ color: '#4f46e5' }}>Sign up</a>
+        </p>
+      </form>
+    </div>
+  );
+}
+`,
+
+        "app/api/auth/login/route.ts": `// app/api/auth/login/route.ts
+// POST /api/auth/login — Validates credentials, returns JWT as httpOnly cookie.
+// Required env: DATABASE_URL, JWT_SECRET
+// Required packages: bcryptjs, jose, pg
+
+import { NextRequest, NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { SignJWT } from 'jose';
+import { query } from '@/lib/db';
+
+export async function POST(request: NextRequest) {
+  try {
+    const { email, password } = await request.json();
+
+    // Validate input
+    if (!email || !password) {
+      return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+    }
+
+    // Look up user by email
+    const rows = await query('SELECT * FROM users WHERE email = $1', [email.toLowerCase()]);
+    const user = rows[0];
+
+    if (!user) {
+      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+    }
+
+    // Compare submitted password against stored hash
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) {
+      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+    }
+
+    // Create a signed JWT with user id and email
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+    const token = await new SignJWT({ id: user.id, email: user.email })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('7d')     // token expires in 7 days
+      .sign(secret);
+
+    // Set the JWT as an httpOnly cookie so JS can't read it
+    const response = NextResponse.json({ message: 'Login successful' });
+    response.cookies.set('auth_token', token, {
+      httpOnly: true,               // not accessible via document.cookie
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7,     // 7 days in seconds
+      path: '/',
+    });
+
+    return response;
+  } catch (err) {
+    console.error('Login error:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+`,
+
+        "app/api/auth/signup/route.ts": `// app/api/auth/signup/route.ts
+// POST /api/auth/signup — Hashes password with bcrypt, creates user, returns JWT cookie.
+// Required env: DATABASE_URL, JWT_SECRET
+// Required packages: bcryptjs, jose, pg
+
+import { NextRequest, NextResponse } from 'next/server';
+import bcrypt from 'bcryptjs';
+import { SignJWT } from 'jose';
+import { query } from '@/lib/db';
+
+export async function POST(request: NextRequest) {
+  try {
+    const { email, password } = await request.json();
+
+    if (!email || !password) {
+      return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+    }
+
+    if (password.length < 8) {
+      return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 });
+    }
+
+    // Check if user already exists
+    const existing = await query('SELECT id FROM users WHERE email = $1', [email.toLowerCase()]);
+    if (existing.length > 0) {
+      return NextResponse.json({ error: 'Email already registered' }, { status: 409 });
+    }
+
+    // Hash the password with 12 salt rounds
+    const hash = await bcrypt.hash(password, 12);
+
+    // Insert new user and return the created row
+    const rows = await query(
+      'INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email',
+      [email.toLowerCase(), hash]
+    );
+    const user = rows[0];
+
+    // Create JWT
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+    const token = await new SignJWT({ id: user.id, email: user.email })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('7d')
+      .sign(secret);
+
+    // Set httpOnly cookie
+    const response = NextResponse.json({ message: 'Account created' }, { status: 201 });
+    response.cookies.set('auth_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7,
+      path: '/',
+    });
+
+    return response;
+  } catch (err) {
+    console.error('Signup error:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+`
+      }
+    };
+  </script>
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    // STACK 2: MERN
+    // ═══════════════════════════════════════════════════════
+    STACKS.mern = {
+      zip: 'mern-auth', files: {
+
+        "README.md": `# MERN Auth System
+
+## Setup Steps
+
+### 1. Install dependencies
+\`\`\`bash
+npm install express mongoose bcryptjs jsonwebtoken cookie-parser cors dotenv
+\`\`\`
+
+### 2. Create \`.env\`
+\`\`\`
+MONGO_URI=mongodb://localhost:27017/myapp
+JWT_SECRET=your-secret-key-min-32-characters-long
+PORT=5000
+\`\`\`
+
+### 3. Start MongoDB
+Make sure MongoDB is running locally on port 27017.
+
+### 4. Start the server
+\`\`\`bash
+node server/index.js
+\`\`\`
+
+### 5. Serve the React frontend
+Use your React dev server (e.g. Vite or CRA) and point API calls to http://localhost:5000.
+`,
+
+        "server/index.js": `// server/index.js
+// Express entry point — sets up middleware, connects to MongoDB, mounts auth routes.
+// Required env: MONGO_URI, JWT_SECRET, PORT
+// Required packages: express, mongoose, cookie-parser, cors, dotenv
+
+require('dotenv').config();               // load .env into process.env
+const express = require('express');
+const mongoose = require('mongoose');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+const authRoutes = require('./routes/auth');
+
+const app = express();
+
+// Middleware
+app.use(cors({ origin: 'http://localhost:3000', credentials: true })); // allow React dev server
+app.use(express.json());               // parse JSON request bodies
+app.use(cookieParser());               // parse cookies from incoming requests
+
+// Routes
+app.use('/api/auth', authRoutes);      // mount auth routes at /api/auth
+
+// Connect to MongoDB and start the server
+const PORT = process.env.PORT || 5000;
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('Connected to MongoDB');
+    app.listen(PORT, () => console.log(\`Server running on port \${PORT}\`));
+  })
+  .catch(err => {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);                   // exit if DB connection fails
+  });
+`,
+
+        "server/models/User.js": `// server/models/User.js
+// Mongoose User model — stores email, hashed password, and creation timestamp.
+// Required packages: mongoose
+
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  email: {
+    type: String,
+    required: true,
+    unique: true,                      // enforce unique emails at DB level
+    lowercase: true,                   // auto-lowercase before saving
+    trim: true,
+  },
+  passwordHash: {
+    type: String,
+    required: true,                    // never store plaintext passwords
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now,                 // auto-set when document is created
+  },
+});
+
+module.exports = mongoose.model('User', userSchema);
+`,
+
+        "server/routes/auth.js": `// server/routes/auth.js
+// Express router with POST /login, POST /signup, POST /logout.
+// Required env: JWT_SECRET
+// Required packages: express, bcryptjs, jsonwebtoken
+
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+const router = express.Router();
+
+// POST /api/auth/signup — Create a new user
+router.post('/signup', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+
+    // Check for existing user
+    const existing = await User.findOne({ email: email.toLowerCase() });
+    if (existing) {
+      return res.status(409).json({ error: 'Email already registered' });
+    }
+
+    // Hash password with 12 salt rounds
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    // Create and save user document
+    const user = await User.create({ email: email.toLowerCase(), passwordHash });
+
+    // Sign a JWT containing user id
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
+    // Set JWT in an httpOnly cookie
+    res.cookie('auth_token', token, {
+      httpOnly: true,                  // prevents XSS access to token
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+    });
+
+    res.status(201).json({ message: 'Account created', user: { id: user._id, email: user.email } });
+  } catch (err) {
+    console.error('Signup error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/auth/login — Authenticate user
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    // Find user by email
+    const user = await User.findOne({ email: email.toLowerCase() });
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    // Compare password against stored hash
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
+    res.cookie('auth_token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.json({ message: 'Login successful', user: { id: user._id, email: user.email } });
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/auth/logout — Clear auth cookie
+router.post('/logout', (req, res) => {
+  res.clearCookie('auth_token');       // remove the auth cookie
+  res.json({ message: 'Logged out' });
+});
+
+module.exports = router;
+`,
+
+        "client/LoginPage.jsx": `// client/LoginPage.jsx
+// Standalone React login component — posts credentials to /api/auth/login.
+// Required packages: react
+// No env vars needed on the client.
+
+import { useState } from 'react';
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',        // important: send cookies cross-origin
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Login failed');
+        return;
+      }
+
+      window.location.href = '/dashboard'; // redirect on success
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const styles = {
+    wrapper: { minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6' },
+    form: { background: '#fff', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', width: '100%', maxWidth: '400px' },
+    title: { fontSize: '1.5rem', marginBottom: '1.5rem', textAlign: 'center' },
+    label: { display: 'block', marginBottom: '.5rem', fontWeight: 500 },
+    input: { width: '100%', padding: '.5rem', marginBottom: '1rem', border: '1px solid #d1d5db', borderRadius: '6px' },
+    button: { width: '100%', padding: '.75rem', background: '#4f46e5', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 600, cursor: 'pointer' },
+    error: { color: 'red', marginBottom: '1rem', textAlign: 'center' },
+    link: { textAlign: 'center', marginTop: '1rem', fontSize: '.9rem' },
+  };
+
+  return (
+    <div style={styles.wrapper}>
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <h1 style={styles.title}>Sign In</h1>
+        {error && <p style={styles.error}>{error}</p>}
+        <label style={styles.label}>Email</label>
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} required style={styles.input} />
+        <label style={styles.label}>Password</label>
+        <input type="password" value={password} onChange={e => setPassword(e.target.value)} required style={styles.input} />
+        <button type="submit" disabled={loading} style={styles.button}>
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+        <p style={styles.link}>Don't have an account? <a href="/signup" style={{ color: '#4f46e5' }}>Sign up</a></p>
+      </form>
+    </div>
+  );
+}
+`
+      }
+    };
+  </script>
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    // STACK 3: FastAPI + PostgreSQL
+    // ═══════════════════════════════════════════════════════
+    STACKS.fastapi = {
+      zip: 'fastapi-auth', files: {
+
+        "README.md": `# FastAPI + PostgreSQL Auth System
+
+## Setup Steps
+
+### 1. Create virtual environment
+\`\`\`bash
+python -m venv venv
+source venv/bin/activate   # Windows: venv\\Scripts\\activate
+\`\`\`
+
+### 2. Install dependencies
+\`\`\`bash
+pip install fastapi uvicorn sqlalchemy asyncpg passlib[bcrypt] python-jose[cryptography] python-dotenv
+\`\`\`
+
+### 3. Create \`.env\`
+\`\`\`
+DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/myapp
+JWT_SECRET=your-secret-key-min-32-characters-long
+\`\`\`
+
+### 4. Initialize the database
+\`\`\`bash
+psql -U user -d myapp -f schema.sql
+\`\`\`
+
+### 5. Run the server
+\`\`\`bash
+uvicorn main:app --reload
+\`\`\`
+
+Visit http://localhost:8000/static/login.html to see the login page.
+`,
+
+        "schema.sql": `-- schema.sql
+-- PostgreSQL schema for FastAPI auth system.
+-- Required: A running PostgreSQL instance.
+-- Run: psql -U <user> -d <database> -f schema.sql
+
+CREATE TABLE IF NOT EXISTS users (
+  id            SERIAL PRIMARY KEY,
+  email         TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,                -- passlib bcrypt hash
+  created_at    TIMESTAMPTZ DEFAULT now()     -- auto-set on insert
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+`,
+
+        "database.py": `# database.py
+# Async SQLAlchemy engine and session setup for PostgreSQL.
+# Required env: DATABASE_URL
+# Required packages: sqlalchemy, asyncpg
+
+import os
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.orm import sessionmaker, declarative_base
+from dotenv import load_dotenv
+
+load_dotenv()  # load .env into os.environ
+
+DATABASE_URL = os.getenv("DATABASE_URL")  # e.g. postgresql+asyncpg://user:pass@localhost/db
+
+# Create async engine — echo=True logs SQL in dev
+engine = create_async_engine(DATABASE_URL, echo=True)
+
+# Session factory — each request gets its own session
+async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+# Base class for ORM models
+Base = declarative_base()
+
+# Dependency: yields a session per request, auto-closes after
+async def get_db():
+    async with async_session() as session:
+        yield session
+`,
+
+        "models.py": `# models.py
+# SQLAlchemy ORM User model for the auth system.
+# Required packages: sqlalchemy
+
+from sqlalchemy import Column, Integer, String, DateTime, func
+from database import Base
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String, unique=True, nullable=False, index=True)
+    password_hash = Column(String, nullable=False)              # passlib bcrypt hash
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    def __repr__(self):
+        return f"<User(id={self.id}, email={self.email})>"
+`,
+
+        "main.py": `# main.py
+# FastAPI entry point — serves static files, mounts auth router.
+# Required env: DATABASE_URL, JWT_SECRET
+# Required packages: fastapi, uvicorn
+
+import os
+from fastapi import FastAPI, Request, Response, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from passlib.context import CryptContext
+from jose import jwt, JWTError
+from pydantic import BaseModel, EmailStr
+from datetime import datetime, timedelta
+from dotenv import load_dotenv
+from database import get_db
+from models import User
+
+load_dotenv()
+JWT_SECRET = os.getenv("JWT_SECRET")
+ALGORITHM = "HS256"                              # HMAC-SHA256 signing
+
+app = FastAPI()
+
+# Serve the static login page from /static
+app.mount("/static", StaticFiles(directory="templates"), name="static")
+
+# Password hashing context using bcrypt
+pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# ── Pydantic Schemas ─────────────────────────────────
+class AuthRequest(BaseModel):
+    email: EmailStr                              # validated email format
+    password: str
+
+class AuthResponse(BaseModel):
+    message: str
+
+# ── Helper: create JWT ───────────────────────────────
+def create_token(user_id: int, email: str) -> str:
+    payload = {
+        "sub": str(user_id),
+        "email": email,
+        "exp": datetime.utcnow() + timedelta(days=7),  # 7-day expiry
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=ALGORITHM)
+
+# ── POST /auth/signup ────────────────────────────────
+@app.post("/auth/signup", response_model=AuthResponse)
+async def signup(body: AuthRequest, db: AsyncSession = Depends(get_db)):
+    # Check for existing user
+    result = await db.execute(select(User).where(User.email == body.email.lower()))
+    if result.scalar():
+        raise HTTPException(status_code=409, detail="Email already registered")
+
+    # Hash password and create user
+    hashed = pwd_ctx.hash(body.password)
+    user = User(email=body.email.lower(), password_hash=hashed)
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)                       # reload to get auto-generated id
+
+    # Build response with httpOnly cookie
+    token = create_token(user.id, user.email)
+    response = JSONResponse(content={"message": "Account created"}, status_code=201)
+    response.set_cookie(
+        key="auth_token", value=token,
+        httponly=True, samesite="lax",
+        max_age=7 * 24 * 3600,                   # 7 days
+    )
+    return response
+
+# ── POST /auth/login ─────────────────────────────────
+@app.post("/auth/login", response_model=AuthResponse)
+async def login(body: AuthRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(User).where(User.email == body.email.lower()))
+    user = result.scalar()
+
+    if not user or not pwd_ctx.verify(body.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    token = create_token(user.id, user.email)
+    response = JSONResponse(content={"message": "Login successful"})
+    response.set_cookie(
+        key="auth_token", value=token,
+        httponly=True, samesite="lax",
+        max_age=7 * 24 * 3600,
+    )
+    return response
+`,
+
+        "templates/login.html": `<!-- templates/login.html -->
+<!-- Vanilla HTML/CSS/JS login page that hits the FastAPI backend. -->
+<!-- No packages needed — served as a static file. -->
+<!-- Required: FastAPI server running on port 8000. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f3f4f6; }
+    .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.1); width: 100%; max-width: 400px; }
+    h1 { text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; }
+    label { display: block; margin-bottom: .5rem; font-weight: 500; }
+    input { width: 100%; padding: .5rem; margin-bottom: 1rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    button { width: 100%; padding: .75rem; background: #4f46e5; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #4338ca; }
+    .error { color: red; text-align: center; margin-bottom: 1rem; display: none; }
+    .link { text-align: center; margin-top: 1rem; font-size: .9rem; }
+    .link a { color: #4f46e5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Sign In</h1>
+    <p class="error" id="err"></p>
+    <form id="form">
+      <label>Email</label>
+      <input type="email" id="email" required />
+      <label>Password</label>
+      <input type="password" id="password" required />
+      <button type="submit">Sign In</button>
+    </form>
+    <p class="link">Don't have an account? <a href="/static/signup.html">Sign up</a></p>
+  </div>
+  <script>
+    document.getElementById('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('err');
+      errEl.style.display = 'none';
+
+      const res = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',                          // send cookies
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.detail || 'Login failed';
+        errEl.style.display = 'block';
+        return;
+      }
+      window.location.href = '/dashboard';               // redirect on success
+    });
+  </script>
+</body>
+
+</html>
+`
+}};
+</script>
+</body>
+
+</html>

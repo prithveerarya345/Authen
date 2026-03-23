@@ -1,0 +1,24 @@
+// Prisma Schema - Database Configuration
+// SQLite is used for simplicity (beginner-friendly, no setup required)
+// To switch to PostgreSQL later, just change the provider and url
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model - stores all user information
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  password     String?  // Optional since Google Sign-in won't have a password
+  name         String?
+  authProvider String   @default("local") // "local" or "google"
+  googleId     String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
